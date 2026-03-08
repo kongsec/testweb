@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kongsec — Live Bug Bounty Training by Aditya Shende</title>
+<meta name="description" content="Live bug bounty training. No demos, no labs. Real sessions, real bugs, real skills. By Aditya Shende — Kongsec.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Clash+Display:wght@400;500;600;700&family=Bebas+Neue&family=Cabinet+Grotesk:wght@300;400;500;700;800;900&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; cursor: none; }
+body { cursor: none; font-family: 'Cabinet Grotesk', sans-serif; background: #fff; color: #0f0e0c; line-height: 1.6; overflow-x: hidden; }
+a, button, [onclick], label, select, input, textarea, .course-opt, .pay-opt, .curr-header, .faq-q, .card, .prog-card { cursor: none; }
+
+:root {
+  --w: #ffffff; --off: #f7f5f2; --off2: #edeae5; --off3: #e0dcd6;
+  --ink: #0f0e0c; --ink2: #2a2825; --ink3: #5a574f; --ink4: #9c9890;
+  --accent: #00c896; --adk: #009e77; --al: rgba(0,200,150,0.1);
+  --cyber: #0aff9d; --cyber2: #00d4ff; --red: #ff3b30; --gold: #f5a623;
+  --b: rgba(15,14,12,0.08); --bm: rgba(15,14,12,0.14);
+  --sh: 0 4px 24px rgba(15,14,12,0.08); --shl: 0 16px 60px rgba(15,14,12,0.12);
+  --r: 14px; --rl: 22px;
+}
+
+/* CURSOR */
+#cur-dot {
+  position: fixed; z-index: 99999; pointer-events: none;
+  width: 10px; height: 10px; border-radius: 50%; background: var(--ink);
+  transform: translate(-50%,-50%); mix-blend-mode: multiply;
+  transition: width .2s, height .2s, background .2s;
+}
+#cur-ring {
+  position: fixed; z-index: 99998; pointer-events: none;
+  width: 36px; height: 36px; border-radius: 50%;
+  border: 1.5px solid rgba(15,14,12,0.2);
+  transform: translate(-50%,-50%);
+  transition: width .3s cubic-bezier(.23,1,.32,1), height .3s cubic-bezier(.23,1,.32,1), border-color .3s, background .3s;
+}
+body.ch #cur-dot { width: 6px; height: 6px; background: var(--accent); }
+body.ch #cur-ring { width: 56px; height: 56px; border-color: var(--accent); background: rgba(0,200,150,0.07); }
+body.cc #cur-dot { transform: translate(-50%,-50%) scale(0.6); }
+body.cc #cur-ring { transform: translate(-50%,-50%) scale(0.85); }
+#gc { position: fixed; inset: 0; z-index: 99997; pointer-events: none; }
+
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: var(--off); }
+::-webkit-scrollbar-thumb { background: var(--off3); border-radius: 4px; }
+
+.container { max-width: 1160px; margin: 0 auto; padding: 0 28px; }
+.section { padding: 100px 0; }
+
+.badge {
+  display: inline-flex; align-items: center; gap: 7px;
+  font-family: 'DM Mono', monospace; font-size: 10.5px; font-weight: 500;
+  text-transform: uppercase; letter-spacing: .1em;
+  padding: 5px 13px; border-radius: 100px;
+  border: 1px solid var(--bm); color: var(--adk); background: var(--al); margin-bottom: 18px;
+}
+.badge::before { content:''; width:5px; height:5px; border-radius:50%; background:var(--accent); animation: pd 2s ease-in-out infinite; }
+@keyframes pd { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.5;transform:scale(.7)} }
+
+.stitle { font-family:'Clash Display',sans-serif; font-size:clamp(34px,5vw,58px); font-weight:700; letter-spacing:-.025em; line-height:1.1; color:var(--ink); margin-bottom:16px; }
+.ssub { font-size:17px; color:var(--ink3); max-width:560px; line-height:1.75; }
+
+.btn {
+  display:inline-flex; align-items:center; gap:8px;
+  font-family:'Cabinet Grotesk',sans-serif; font-size:15px; font-weight:700;
+  padding:13px 26px; border-radius:10px; border:none; text-decoration:none;
+  transition:all .22s ease; position:relative; overflow:hidden;
+}
+.btn-p { background:var(--ink); color:#fff; box-shadow:0 2px 8px rgba(15,14,12,.2); }
+.btn-p:hover { background:var(--ink2); transform:translateY(-2px); box-shadow:0 8px 28px rgba(15,14,12,.22); }
+.btn-a { background:var(--accent); color:#fff; box-shadow:0 2px 12px rgba(0,200,150,.3); }
+.btn-a:hover { background:var(--adk); transform:translateY(-2px); box-shadow:0 8px 32px rgba(0,200,150,.4); }
+.btn-o { background:transparent; color:var(--ink); border:1.5px solid var(--bm); }
+.btn-o:hover { border-color:var(--ink); background:var(--off); }
+
+.card { background:var(--w); border:1px solid var(--b); border-radius:var(--rl); box-shadow:var(--sh); transition:transform .3s cubic-bezier(.23,1,.32,1),box-shadow .3s,border-color .3s; }
+.card:hover { transform:translateY(-5px); box-shadow:var(--shl); border-color:var(--bm); }
+
+.reveal { opacity:0; transform:translateY(28px); transition:opacity .75s ease,transform .75s ease; }
+.reveal.up { opacity:1; transform:translateY(0); }
+.rd1{transition-delay:.08s} .rd2{transition-delay:.16s} .rd3{transition-delay:.24s} .rd4{transition-delay:.32s}
+
+/* NAV */
+nav { position:fixed; top:0; left:0; right:0; z-index:1000; padding:0 28px; transition:background .3s,border-color .3s,backdrop-filter .3s,box-shadow .3s; }
+nav.sc { background:rgba(255,255,255,.9); border-bottom:1px solid var(--b); backdrop-filter:blur(20px) saturate(1.5); box-shadow:0 2px 20px rgba(15,14,12,.05); }
+.ni { max-width:1160px; margin:0 auto; display:flex; align-items:center; justify-content:space-between; height:70px; }
+.logo { font-family:'Clash Display',sans-serif; font-size:22px; font-weight:700; color:var(--ink); text-decoration:none; letter-spacing:-.02em; display:flex; align-items:center; gap:10px; }
+.lm { width:36px; height:36px; border-radius:9px; background:var(--ink); display:flex; align-items:center; justify-content:center; position:relative; overflow:hidden; }
+.lm::before { content:''; position:absolute; inset:0; background:linear-gradient(135deg,transparent 40%,rgba(0,200,150,.4)); }
+.lm span { font-family:'DM Mono',monospace; font-size:15px; font-weight:700; color:var(--cyber); position:relative; z-index:1; }
+.nl { display:flex; align-items:center; gap:2px; list-style:none; }
+.nl a { font-size:14px; font-weight:500; color:var(--ink3); text-decoration:none; padding:7px 13px; border-radius:7px; transition:color .2s,background .2s; }
+.nl a:hover { color:var(--ink); background:var(--off); }
+.lp { display:flex; align-items:center; gap:6px; font-family:'DM Mono',monospace; font-size:11px; font-weight:500; color:var(--red); background:rgba(255,59,48,.08); border:1px solid rgba(255,59,48,.2); padding:5px 10px; border-radius:100px; }
+.lp::before { content:''; width:6px; height:6px; border-radius:50%; background:var(--red); animation:lb 1.4s ease-in-out infinite; }
+@keyframes lb { 0%,100%{opacity:1} 50%{opacity:.2} }
+.nc { display:flex; align-items:center; gap:10px; }
+.hb { display:none; flex-direction:column; gap:5px; background:none; border:none; padding:6px; }
+.hb span { width:22px; height:2px; background:var(--ink); border-radius:2px; }
+.mm { display:none; position:fixed; top:70px; left:0; right:0; z-index:999; background:rgba(255,255,255,.97); backdrop-filter:blur(20px); border-bottom:1px solid var(--b); padding:20px 28px; }
+.mm.open { display:block; }
+.mm a { display:block; padding:14px 0; font-size:16px; font-weight:600; color:var(--ink3); text-decoration:none; border-bottom:1px solid var(--b); transition:color .2s; }
+.mm a:hover { color:var(--accent); }
+.mm .btn { margin-top:16px; width:100%; justify-content:center; }
+@media(max-width:860px){ .nl,.nc{display:none} .hb{display:flex} }
+
+/* HERO */
+#hero { min-height:100vh; padding-top:70px; display:flex; align-items:center; position:relative; overflow:hidden; background:var(--w); }
+.hdg { position:absolute; inset:0; pointer-events:none; background-image:radial-gradient(circle,rgba(15,14,12,.055) 1px,transparent 1px); background-size:28px 28px; mask-image:radial-gradient(ellipse 90% 90% at 50% 50%,black 30%,transparent 80%); }
+.hl { display:grid; grid-template-columns:1fr 1fr; gap:48px; align-items:center; padding:80px 0; }
+.hk { font-family:'DM Mono',monospace; font-size:11px; color:var(--adk); letter-spacing:.12em; text-transform:uppercase; display:flex; align-items:center; gap:10px; margin-bottom:22px; }
+.hk::before { content:''; width:28px; height:1.5px; background:var(--accent); }
+.hh1 { font-family:'Clash Display',sans-serif; font-size:clamp(46px,7vw,82px); font-weight:700; letter-spacing:-.035em; line-height:1.0; color:var(--ink); margin-bottom:8px; }
+.hh1 .stroke { -webkit-text-stroke:2.5px var(--ink); color:transparent; }
+.hh1 .green { color:var(--accent); }
+.hsubt { font-size:18px; color:var(--ink3); line-height:1.75; max-width:460px; margin-bottom:36px; font-weight:400; }
+.hbtns { display:flex; gap:12px; flex-wrap:wrap; margin-bottom:48px; }
+.hfacts { display:flex; gap:0; padding-top:32px; border-top:1px solid var(--b); }
+.hf { flex:1; padding-right:28px; border-right:1px solid var(--b); margin-right:28px; }
+.hf:last-child { border-right:none; margin-right:0; padding-right:0; }
+.hfn { font-family:'Clash Display',sans-serif; font-size:30px; font-weight:700; letter-spacing:-.03em; color:var(--ink); }
+.hfn em { font-style:normal; color:var(--accent); }
+.hfl { font-size:12px; color:var(--ink4); margin-top:2px; font-weight:500; }
+
+/* Cyborg */
+.hv { display:flex; justify-content:center; align-items:center; position:relative; }
+.cc-cont { position:relative; width:480px; height:480px; }
+.orb { position:absolute; border-radius:50%; border:1px solid rgba(0,200,150,.15); animation:os linear infinite; }
+.o1{inset:20px;animation-duration:18s}
+.o2{inset:60px;animation-duration:26s;animation-direction:reverse;border-color:rgba(0,212,255,.12)}
+.o3{inset:100px;animation-duration:14s;border-color:rgba(15,14,12,.06)}
+@keyframes os{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+.cc-core { position:absolute; inset:80px; background:var(--off); border-radius:50%; border:1.5px solid var(--bm); display:flex; align-items:center; justify-content:center; overflow:hidden; box-shadow:0 8px 40px rgba(0,200,150,.08),inset 0 2px 8px rgba(0,200,150,.05); }
+.cc-core::before { content:''; position:absolute; inset:0; border-radius:50%; background:radial-gradient(circle at 40% 35%,rgba(0,200,150,.08),transparent 60%); }
+.dc { position:absolute; background:var(--w); border:1px solid var(--bm); border-radius:12px; padding:11px 15px; box-shadow:0 4px 20px rgba(15,14,12,.1); font-family:'DM Mono',monospace; animation:df ease-in-out infinite; }
+.dc1{top:30px;right:-20px;font-size:11px;color:var(--adk);animation-duration:4s}
+.dc2{bottom:60px;left:-30px;font-size:11px;animation-duration:3.5s;animation-delay:.8s}
+.dc3{top:160px;right:-40px;font-size:10px;animation-duration:5s;animation-delay:1.5s}
+@keyframes df{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+.dv { font-size:15px; font-weight:500; color:var(--ink); margin-bottom:2px; }
+.dl { font-size:10px; color:var(--ink4); text-transform:uppercase; letter-spacing:.08em; }
+@media(max-width:900px){.hl{grid-template-columns:1fr}.hv{display:none}}
+
+/* LIVE BANNER */
+.lbanner { background:var(--ink); color:#fff; padding:14px 28px; text-align:center; font-family:'DM Mono',monospace; font-size:13px; letter-spacing:.04em; position:relative; overflow:hidden; }
+.lbanner::before { content:''; position:absolute; top:0; left:-100%; width:60%; height:100%; background:linear-gradient(90deg,transparent,rgba(0,200,150,.15),transparent); animation:sw 3s linear infinite; }
+@keyframes sw{0%{left:-60%}100%{left:160%}}
+.lbanner span { color:var(--cyber); }
+
+/* TRUST */
+.tb { padding:18px 0; border-bottom:1px solid var(--b); background:var(--off); }
+.tbi { display:flex; align-items:center; justify-content:center; gap:40px; flex-wrap:wrap; }
+.ti { font-family:'DM Mono',monospace; font-size:11px; color:var(--ink4); display:flex; align-items:center; gap:7px; text-transform:uppercase; letter-spacing:.06em; }
+.td2 { width:4px; height:4px; border-radius:50%; background:var(--accent); }
+
+/* PROGRAMS */
+#programs { background:var(--off); }
+.pgrid { display:grid; grid-template-columns:1fr 1fr; gap:22px; margin-top:48px; }
+.pc { background:var(--w); border:1px solid var(--b); border-radius:var(--rl); padding:36px; position:relative; overflow:hidden; transition:transform .3s,box-shadow .3s; }
+.pc:hover { transform:translateY(-5px); box-shadow:var(--shl); }
+.pc::before { content:''; position:absolute; top:0; left:0; right:0; height:3px; }
+.pc.bg::before { background:linear-gradient(90deg,var(--accent),#7affda); }
+.pc.ag::before { background:linear-gradient(90deg,var(--ink),var(--ink2)); }
+.pcn { position:absolute; top:24px; right:28px; font-family:'Bebas Neue',sans-serif; font-size:64px; color:var(--off2); line-height:1; user-select:none; }
+.plv { font-family:'DM Mono',monospace; font-size:10.5px; text-transform:uppercase; letter-spacing:.1em; display:inline-block; padding:4px 10px; border-radius:5px; margin-bottom:18px; }
+.lb2 { color:var(--adk); background:var(--al); border:1px solid rgba(0,200,150,.2); }
+.la { color:#fff; background:var(--ink); }
+.pt { font-family:'Clash Display',sans-serif; font-size:24px; font-weight:600; letter-spacing:-.02em; margin-bottom:12px; line-height:1.2; }
+.pd3 { font-size:14px; color:var(--ink3); line-height:1.7; margin-bottom:24px; }
+.ptl { display:flex; flex-wrap:wrap; gap:7px; margin-bottom:28px; }
+.ptag { font-family:'DM Mono',monospace; font-size:11px; padding:4px 10px; border-radius:5px; background:var(--off); border:1px solid var(--b); color:var(--ink3); }
+.pm { display:flex; gap:16px; margin-bottom:24px; padding:14px 0; border-top:1px solid var(--b); border-bottom:1px solid var(--b); }
+.pmi { font-size:12.5px; color:var(--ink3); display:flex; align-items:center; gap:5px; }
+.pf { display:flex; align-items:center; justify-content:space-between; }
+.pp { font-family:'Clash Display',sans-serif; font-size:30px; font-weight:700; letter-spacing:-.02em; }
+.pp sub { font-size:14px; color:var(--ink3); font-family:'Cabinet Grotesk',sans-serif; font-weight:400; }
+.livb { display:inline-flex; align-items:center; gap:5px; background:rgba(255,59,48,.07); border:1px solid rgba(255,59,48,.18); color:var(--red); font-family:'DM Mono',monospace; font-size:10px; padding:4px 9px; border-radius:100px; text-transform:uppercase; letter-spacing:.08em; }
+.livb::before { content:''; width:5px; height:5px; border-radius:50%; background:var(--red); animation:lb 1.4s infinite; }
+@media(max-width:720px){.pgrid{grid-template-columns:1fr}}
+
+/* CURRICULUM */
+.cgrid { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:48px; }
+.ci { border:1px solid var(--b); border-radius:var(--r); overflow:hidden; background:var(--w); transition:border-color .3s,box-shadow .3s; }
+.ci:hover { border-color:var(--bm); box-shadow:var(--sh); }
+.ch2 { padding:18px 22px; display:flex; align-items:center; gap:14px; transition:background .2s; user-select:none; }
+.ch2:hover { background:var(--off); }
+.cn { font-family:'DM Mono',monospace; font-size:11px; color:var(--adk); background:var(--al); border:1px solid rgba(0,200,150,.2); padding:3px 8px; border-radius:5px; flex-shrink:0; }
+.cnm { font-family:'Clash Display',sans-serif; font-size:15.5px; font-weight:600; flex:1; }
+.cc2 { color:var(--ink4); font-size:16px; transition:transform .3s; flex-shrink:0; }
+.ci.open .cc2 { transform:rotate(180deg); }
+.cb { max-height:0; overflow:hidden; transition:max-height .4s ease; }
+.ci.open .cb { max-height:500px; }
+.ct { padding:0 22px 18px; list-style:none; border-top:1px solid var(--b); padding-top:12px; }
+.ct li { padding:7px 0; font-size:13.5px; color:var(--ink3); border-bottom:1px solid var(--b); display:flex; align-items:center; gap:9px; }
+.ct li:last-child { border-bottom:none; }
+.ct li::before { content:'→'; color:var(--accent); font-size:11px; flex-shrink:0; }
+@media(max-width:720px){.cgrid{grid-template-columns:1fr}}
+
+/* COMPARISON */
+#comparison { background:var(--off); }
+.ctw { margin-top:48px; overflow-x:auto; }
+.ctb { width:100%; border-collapse:separate; border-spacing:0; background:var(--w); border:1px solid var(--b); border-radius:var(--rl); overflow:hidden; }
+.ctb th { padding:18px 24px; text-align:left; font-family:'Clash Display',sans-serif; font-size:15px; font-weight:600; border-bottom:1px solid var(--b); background:var(--off); }
+.ctb th:nth-child(2) { color:var(--adk); border-left:1px solid var(--b); border-right:1px solid var(--b); }
+.ctb td { padding:14px 24px; font-size:14px; color:var(--ink3); border-bottom:1px solid var(--b); }
+.ctb td:first-child { font-weight:600; color:var(--ink); }
+.ctb td:nth-child(2) { border-left:1px solid var(--b); border-right:1px solid var(--b); background:rgba(0,200,150,.02); }
+.ctb tr:last-child td { border-bottom:none; }
+.ck { color:var(--adk); font-weight:700; }
+.cx { color:var(--ink4); }
+
+/* FOUNDER */
+.fw { display:grid; grid-template-columns:380px 1fr; gap:64px; align-items:center; padding:60px; background:var(--off); border:1px solid var(--b); border-radius:var(--rl); }
+.fv { position:relative; }
+.fa { width:100%; aspect-ratio:3/4; border-radius:18px; background:var(--off2); border:1px solid var(--bm); display:flex; align-items:center; justify-content:center; overflow:hidden; position:relative; }
+.fa::after { content:''; position:absolute; top:0; left:0; right:0; height:2px; background:linear-gradient(90deg,transparent,var(--accent),transparent); animation:ascan 3s ease-in-out infinite; opacity:.6; }
+@keyframes ascan{0%{top:0%}50%{top:95%}100%{top:0%}}
+.fi { font-family:'Bebas Neue',sans-serif; font-size:96px; color:var(--off3); letter-spacing:-.02em; position:relative; z-index:1; line-height:1; }
+.fao { position:absolute; bottom:0; left:0; right:0; background:linear-gradient(transparent,rgba(0,200,150,.08)); height:40%; pointer-events:none; }
+.fbw { position:absolute; bottom:-14px; left:16px; right:16px; background:var(--w); border:1px solid var(--b); border-radius:10px; padding:12px 14px; display:flex; align-items:center; gap:10px; box-shadow:var(--sh); }
+.fbd { width:8px; height:8px; border-radius:50%; background:var(--accent); flex-shrink:0; animation:pd 2s infinite; }
+.fbn { font-size:13px; font-weight:600; color:var(--ink); }
+.fbs { font-size:11px; color:var(--ink4); }
+.fnm { font-family:'Clash Display',sans-serif; font-size:40px; font-weight:700; letter-spacing:-.03em; margin-bottom:5px; }
+.ftl { font-family:'DM Mono',monospace; font-size:12px; color:var(--adk); letter-spacing:.08em; text-transform:uppercase; margin-bottom:22px; }
+.fb2 { font-size:16px; color:var(--ink3); line-height:1.8; margin-bottom:28px; }
+.ftgs { display:flex; flex-wrap:wrap; gap:8px; }
+.ftag { font-size:13px; padding:6px 13px; border-radius:7px; background:var(--w); border:1px solid var(--b); color:var(--ink3); font-weight:500; }
+@media(max-width:840px){.fw{grid-template-columns:1fr;gap:36px;padding:32px}.fa{max-width:220px}}
+
+/* TESTIMONIALS */
+#testimonials { background:var(--off); }
+.tgrd { display:grid; grid-template-columns:repeat(3,1fr); gap:18px; margin-top:48px; }
+.tc { padding:28px; position:relative; overflow:hidden; }
+.tc::after { content:'"'; position:absolute; top:12px; right:18px; font-family:'Bebas Neue',sans-serif; font-size:90px; line-height:1; color:var(--off2); pointer-events:none; }
+.ts { margin-bottom:14px; }
+.ts span { color:var(--gold); font-size:13px; }
+.tt { font-size:14.5px; color:var(--ink3); line-height:1.75; margin-bottom:22px; }
+.tau { display:flex; align-items:center; gap:11px; }
+.tav { width:38px; height:38px; border-radius:50%; flex-shrink:0; background:var(--ink); display:flex; align-items:center; justify-content:center; font-family:'Clash Display',sans-serif; font-size:14px; font-weight:700; color:#fff; }
+.tav.g { background:var(--accent); }
+.tn { font-family:'Clash Display',sans-serif; font-size:15px; font-weight:600; }
+.tr { font-size:12px; color:var(--ink4); }
+@media(max-width:900px){.tgrd{grid-template-columns:1fr 1fr}}
+@media(max-width:580px){.tgrd{grid-template-columns:1fr}}
+
+/* BLOG */
+.bgrd { display:grid; grid-template-columns:repeat(3,1fr); gap:20px; margin-top:48px; }
+.bc2 { padding:28px; display:block; text-decoration:none; color:inherit; position:relative; overflow:hidden; }
+.btag { font-family:'DM Mono',monospace; font-size:10.5px; color:var(--adk); text-transform:uppercase; letter-spacing:.09em; margin-bottom:14px; }
+.bh { font-family:'Clash Display',sans-serif; font-size:18.5px; font-weight:600; line-height:1.3; margin-bottom:11px; letter-spacing:-.01em; }
+.bx { font-size:13.5px; color:var(--ink3); line-height:1.7; margin-bottom:20px; }
+.bf { display:flex; align-items:center; justify-content:space-between; font-family:'DM Mono',monospace; font-size:11px; color:var(--ink4); }
+.ba { color:var(--accent); transition:transform .2s; }
+.bc2:hover .ba { transform:translateX(5px); }
+@media(max-width:860px){.bgrd{grid-template-columns:1fr 1fr}}
+@media(max-width:540px){.bgrd{grid-template-columns:1fr}}
+
+/* CONTACT */
+#contact { background:var(--off); }
+.cg { display:grid; grid-template-columns:1fr 1.5fr; gap:48px; align-items:start; margin-top:48px; }
+.cit { font-family:'Clash Display',sans-serif; font-size:24px; font-weight:600; margin-bottom:14px; }
+.cis { font-size:15px; color:var(--ink3); line-height:1.75; margin-bottom:28px; }
+.cl { display:flex; align-items:center; gap:13px; padding:16px 18px; background:var(--w); border:1px solid var(--b); border-radius:11px; text-decoration:none; color:var(--ink); font-size:14px; font-weight:600; transition:all .2s; margin-bottom:10px; }
+.cl:hover { border-color:var(--accent); color:var(--adk); }
+.cl em { font-style:normal; font-size:20px; }
+.cls { font-size:12px; color:var(--ink4); font-weight:400; display:block; margin-top:2px; }
+.cfb { background:var(--w); border:1px solid var(--b); border-radius:var(--rl); padding:36px; }
+.cfbt { font-family:'Clash Display',sans-serif; font-size:21px; font-weight:600; margin-bottom:24px; }
+.fg { margin-bottom:18px; }
+.fl { display:block; font-size:12.5px; font-weight:600; color:var(--ink3); margin-bottom:7px; letter-spacing:.01em; }
+.fi2 { width:100%; background:var(--off); border:1px solid var(--b); border-radius:8px; padding:12px 15px; font-size:14px; color:var(--ink); font-family:'Cabinet Grotesk',sans-serif; outline:none; transition:border-color .2s,box-shadow .2s; }
+.fi2:focus { border-color:var(--accent); box-shadow:0 0 0 3px rgba(0,200,150,.1); }
+.fi2::placeholder { color:var(--ink4); }
+.fr { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+@media(max-width:768px){.cg{grid-template-columns:1fr}.fr{grid-template-columns:1fr}}
+
+/* FAQ */
+#faq { background:var(--w); }
+.fq { max-width:760px; margin-top:48px; }
+.fi3 { border-bottom:1px solid var(--b); }
+.fqq { padding:20px 0; font-family:'Clash Display',sans-serif; font-size:17px; font-weight:600; display:flex; justify-content:space-between; align-items:center; gap:16px; transition:color .2s; color:var(--ink); }
+.fqq:hover { color:var(--adk); }
+.fqi { color:var(--ink4); font-size:22px; flex-shrink:0; transition:transform .3s; }
+.fi3.open .fqi { transform:rotate(45deg); color:var(--accent); }
+.fqa { max-height:0; overflow:hidden; font-size:15px; color:var(--ink3); line-height:1.75; transition:max-height .4s ease,padding .3s; }
+.fi3.open .fqa { max-height:300px; padding-bottom:20px; }
+
+/* FOOTER */
+footer { background:var(--ink); color:#fff; padding:64px 0 32px; }
+.fgrd { display:grid; grid-template-columns:2fr 1fr 1fr 1fr; gap:48px; margin-bottom:48px; }
+.flo { font-family:'Clash Display',sans-serif; font-size:24px; font-weight:700; display:flex; align-items:center; gap:10px; margin-bottom:14px; color:#fff; text-decoration:none; }
+.flm { width:36px; height:36px; border-radius:9px; background:rgba(255,255,255,.1); display:flex; align-items:center; justify-content:center; font-family:'DM Mono',monospace; font-size:15px; color:var(--cyber); }
+.fd { font-size:14px; color:rgba(255,255,255,.4); line-height:1.75; max-width:260px; }
+.fch { font-family:'DM Mono',monospace; font-size:10.5px; font-weight:500; text-transform:uppercase; letter-spacing:.1em; color:rgba(255,255,255,.3); margin-bottom:14px; }
+.fls { list-style:none; }
+.fls li { margin-bottom:9px; }
+.fls a { font-size:14px; color:rgba(255,255,255,.55); text-decoration:none; transition:color .2s; }
+.fls a:hover { color:var(--cyber); }
+.fb3 { padding-top:28px; border-top:1px solid rgba(255,255,255,.08); display:flex; align-items:center; justify-content:space-between; font-size:13px; color:rgba(255,255,255,.3); }
+.fb3 a { color:rgba(255,255,255,.4); text-decoration:none; }
+.fb3 a:hover { color:rgba(255,255,255,.7); }
+@media(max-width:768px){.fgrd{grid-template-columns:1fr 1fr;gap:32px}.fb3{flex-direction:column;gap:12px;text-align:center}}
+@media(max-width:460px){.fgrd{grid-template-columns:1fr}}
+
+/* MODAL */
+.mo { position:fixed; inset:0; z-index:2000; background:rgba(15,14,12,.55); backdrop-filter:blur(10px); display:flex; align-items:center; justify-content:center; padding:20px; opacity:0; pointer-events:none; transition:opacity .3s; }
+.mo.open { opacity:1; pointer-events:auto; }
+.md { background:var(--w); border:1px solid var(--b); border-radius:var(--rl); width:100%; max-width:560px; max-height:90vh; overflow-y:auto; transform:scale(.94) translateY(16px); transition:transform .35s cubic-bezier(.23,1,.32,1); box-shadow:0 32px 80px rgba(15,14,12,.2); }
+.mo.open .md { transform:scale(1) translateY(0); }
+.mh { padding:26px 30px; border-bottom:1px solid var(--b); display:flex; align-items:center; justify-content:space-between; position:sticky; top:0; background:var(--w); z-index:1; }
+.mtt { font-family:'Clash Display',sans-serif; font-size:21px; font-weight:700; }
+.mx2 { width:32px; height:32px; border-radius:8px; border:1px solid var(--b); background:none; color:var(--ink3); font-size:16px; display:flex; align-items:center; justify-content:center; transition:all .2s; }
+.mx2:hover { background:var(--off); color:var(--ink); }
+.mb2 { padding:28px 30px; }
+.sb { display:flex; align-items:center; margin-bottom:28px; }
+.sn { width:30px; height:30px; border-radius:50%; border:2px solid var(--bm); background:var(--off); display:flex; align-items:center; justify-content:center; font-family:'DM Mono',monospace; font-size:11px; font-weight:500; color:var(--ink4); transition:all .3s; flex-shrink:0; }
+.sn.ac { border-color:var(--ink); background:var(--ink); color:#fff; }
+.sn.dn { border-color:var(--accent); background:var(--accent); color:#fff; font-size:13px; }
+.sl { flex:1; height:2px; background:var(--b); margin:0 6px; transition:background .4s; }
+.sl.dn { background:var(--accent); }
+.csel { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:8px; }
+.co { border:2px solid var(--b); border-radius:11px; padding:18px; transition:all .2s; background:var(--off); }
+.co:hover { border-color:var(--bm); background:var(--w); }
+.co.sb2 { border-color:var(--accent); background:rgba(0,200,150,.04); }
+.co.sa { border-color:var(--ink); background:var(--off); }
+.col { font-family:'DM Mono',monospace; font-size:10px; text-transform:uppercase; letter-spacing:.09em; margin-bottom:7px; }
+.con { font-family:'Clash Display',sans-serif; font-size:15px; font-weight:600; margin-bottom:5px; }
+.cop { font-size:13px; color:var(--ink3); }
+.ob { background:var(--off); border:1px solid var(--b); border-radius:10px; padding:18px; margin-bottom:20px; }
+.or { display:flex; justify-content:space-between; font-size:14px; color:var(--ink3); padding:7px 0; }
+.or.tot { border-top:1px solid var(--b); margin-top:8px; padding-top:13px; font-weight:700; color:var(--ink); font-size:16px; }
+.cr { display:flex; gap:9px; }
+.cr .fi2 { flex:1; }
+.ir { display:flex; align-items:center; justify-content:space-between; padding:14px 15px; background:var(--off); border:1.5px solid var(--b); border-radius:9px; margin-bottom:18px; transition:border-color .2s; }
+.ir:hover { border-color:var(--bm); }
+.il { font-size:14px; font-weight:600; }
+.is { font-size:12px; color:var(--ink4); margin-top:2px; }
+.tsw { position:relative; width:42px; height:24px; flex-shrink:0; }
+.tsw input { opacity:0; width:0; height:0; }
+.tsl { position:absolute; inset:0; border-radius:24px; background:var(--off2); transition:.3s; }
+.tsl::before { content:''; position:absolute; width:18px; height:18px; border-radius:50%; background:#fff; left:3px; top:3px; transition:.3s; box-shadow:0 1px 3px rgba(0,0,0,.2); }
+input:checked + .tsl { background:var(--accent); }
+input:checked + .tsl::before { transform:translateX(18px); }
+.pm { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:18px; }
+.po { border:2px solid var(--b); border-radius:9px; padding:14px; transition:all .2s; text-align:center; font-size:13px; font-weight:600; background:var(--off); }
+.po:hover { border-color:var(--bm); background:var(--w); }
+.po.sel { border-color:var(--ink); background:var(--w); }
+.pi { font-size:22px; margin-bottom:5px; }
+.sn2 { display:flex; align-items:flex-start; gap:9px; background:var(--off); border:1px solid var(--b); border-radius:8px; padding:12px 14px; font-size:12.5px; color:var(--ink3); line-height:1.55; }
+.sw { text-align:center; padding:24px 0; }
+.se { font-size:64px; animation:pop .5s cubic-bezier(.23,1,.32,1); margin-bottom:18px; }
+@keyframes pop{0%{transform:scale(.4);opacity:0}100%{transform:scale(1);opacity:1}}
+.sh { font-family:'Clash Display',sans-serif; font-size:30px; font-weight:700; margin-bottom:12px; }
+.sp { color:var(--ink3); font-size:15px; line-height:1.7; max-width:380px; margin:0 auto 28px; }
+.mf { padding:18px 30px; border-top:1px solid var(--b); display:flex; gap:10px; align-items:center; position:sticky; bottom:0; background:var(--w); }
+
+/* STICKY */
+.scta { position:fixed; bottom:24px; right:24px; z-index:900; opacity:0; transform:translateY(24px); pointer-events:none; transition:all .35s cubic-bezier(.23,1,.32,1); }
+.scta.show { opacity:1; transform:translateY(0); pointer-events:auto; }
+
+/* TOAST */
+.toast { position:fixed; bottom:24px; left:50%; transform:translateX(-50%) translateY(80px); background:var(--ink); color:#fff; border-radius:10px; padding:13px 22px; font-size:14px; font-weight:500; z-index:9999; transition:transform .4s cubic-bezier(.23,1,.32,1); box-shadow:0 8px 32px rgba(15,14,12,.25); white-space:nowrap; }
+.toast.show { transform:translateX(-50%) translateY(0); }
+
+.div2 { height:1px; background:var(--b); }
+.shf { display:flex; align-items:flex-end; justify-content:space-between; flex-wrap:wrap; gap:20px; }
+</style>
+</head>
+<body>
+
+<div id="cur-dot"></div>
+<div id="cur-ring"></div>
+<canvas id="gc"></canvas>
+
+<!-- NAV -->
+<nav id="nav">
+  <div class="ni">
+    <a href="#" class="logo"><div class="lm"><span>K</span></div>Kongsec</a>
+    <ul class="nl">
+      <li><a href="#programs">Courses</a></li>
+      <li><a href="#curriculum">Curriculum</a></li>
+      <li><a href="#founder">About</a></li>
+      <li><a href="#resources">Resources</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+    <div class="nc">
+      <div class="lp">LIVE Training</div>
+      <button class="btn btn-p" onclick="openM()">Enroll Now →</button>
+    </div>
+    <button class="hb" onclick="toggleMM()"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+<div class="mm" id="mmenu">
+  <a href="#programs" onclick="toggleMM()">Courses</a>
+  <a href="#curriculum" onclick="toggleMM()">Curriculum</a>
+  <a href="#founder" onclick="toggleMM()">About</a>
+  <a href="#resources" onclick="toggleMM()">Resources</a>
+  <a href="#contact" onclick="toggleMM()">Contact</a>
+  <button class="btn btn-p" onclick="toggleMM();openM()">Enroll Now →</button>
+</div>
+
+<!-- LIVE BANNER -->
+<div class="lbanner" style="margin-top:70px">
+  ⚡ All sessions are <span>100% LIVE</span> — No pre-recorded content. No demo platforms. No sandbox labs. Real workflows, real targets, real skills.
+</div>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hdg"></div>
+  <div class="container">
+    <div class="hl">
+      <div>
+        <div class="hk">Bug Bounty Training</div>
+        <h1 class="hh1">Hunt Real<br><span class="stroke">Bugs</span><br><span class="green">Live.</span></h1>
+        <p class="hsubt">Kongsec delivers 100% live bug bounty training. Every session is real — real methodology, real recon, real report writing. No demos. No labs. Just live hunting.</p>
+        <div class="hbtns">
+          <button class="btn btn-a" onclick="openM()">Join Next Batch →</button>
+          <button class="btn btn-o" onclick="document.getElementById('programs').scrollIntoView({behavior:'smooth'})">View Courses</button>
+        </div>
+        <div class="hfacts">
+          <div class="hf"><div class="hfn">100<em>%</em></div><div class="hfl">Live sessions</div></div>
+          <div class="hf"><div class="hfn">2<em>+</em></div><div class="hfl">Training tracks</div></div>
+          <div class="hf"><div class="hfn">₹9<em>k</em></div><div class="hfl">Advanced track</div></div>
+        </div>
+      </div>
+      <div class="hv">
+        <div class="cc-cont">
+          <div class="orb o1"></div>
+          <div class="orb o2"></div>
+          <div class="orb o3"></div>
+          <div class="cc-core">
+            <svg width="210" height="210" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg" style="position:relative;z-index:1">
+              <ellipse cx="100" cy="95" rx="56" ry="68" fill="#f0ede8" stroke="#e0dcd6" stroke-width="1.5"/>
+              <rect x="85" y="155" width="30" height="28" rx="5" fill="#f0ede8" stroke="#e0dcd6" stroke-width="1"/>
+              <rect x="78" y="176" width="44" height="6" rx="3" fill="#0f0e0c"/>
+              <rect x="92" y="174" width="16" height="10" rx="2" fill="#0f0e0c"/>
+              <line x1="44" y1="90" x2="62" y2="90" stroke="#00c896" stroke-width="0.8" opacity="0.6"/>
+              <line x1="138" y1="90" x2="156" y2="90" stroke="#00c896" stroke-width="0.8" opacity="0.6"/>
+              <circle cx="44" cy="90" r="2.5" fill="#00c896" opacity="0.7"/>
+              <circle cx="156" cy="90" r="2.5" fill="#00c896" opacity="0.7"/>
+              <ellipse cx="82" cy="88" rx="13" ry="10" fill="#0f0e0c"/>
+              <ellipse cx="82" cy="88" rx="9" ry="7" fill="#001a12"/>
+              <ellipse cx="82" cy="88" rx="5" ry="4" fill="#00c896" opacity="0.9"><animate attributeName="opacity" values="0.9;0.4;0.9" dur="2s" repeatCount="indefinite"/></ellipse>
+              <ellipse cx="82" cy="88" rx="2" ry="1.5" fill="#0aff9d"/>
+              <ellipse cx="82" cy="88" rx="13" ry="10" fill="none" stroke="#00c896" stroke-width="1" opacity="0.4"><animate attributeName="opacity" values="0.4;0.1;0.4" dur="2s" repeatCount="indefinite"/></ellipse>
+              <ellipse cx="118" cy="88" rx="13" ry="10" fill="#e8e0d4"/>
+              <ellipse cx="118" cy="88" rx="8" ry="6.5" fill="#4a3728"/>
+              <ellipse cx="118" cy="88" rx="4" ry="3.5" fill="#1a0e0a"/>
+              <circle cx="120" cy="86" r="1.5" fill="white" opacity="0.6"/>
+              <rect x="106" y="78" width="24" height="20" rx="3" fill="none" stroke="#00c896" stroke-width="0.7" opacity="0.35"/>
+              <line x1="106" y1="84" x2="130" y2="84" stroke="#00c896" stroke-width="0.5" opacity="0.2"/>
+              <path d="M97 105 Q100 115 103 105" stroke="#c0b8ac" stroke-width="1.2" fill="none"/>
+              <rect x="83" y="124" width="34" height="6" rx="3" fill="#0f0e0c" opacity="0.08"/>
+              <rect x="85" y="125" width="30" height="4" rx="2" fill="none" stroke="#00c896" stroke-width="0.8" opacity="0.4"/>
+              <rect x="85" y="125" width="14" height="4" rx="2" fill="#00c896" opacity="0.25"><animate attributeName="width" values="0;30;0" dur="3s" repeatCount="indefinite"/></rect>
+              <rect x="52" y="102" width="18" height="12" rx="3" fill="none" stroke="#00c896" stroke-width="0.7" opacity="0.5"/>
+              <circle cx="58" cy="108" r="1.5" fill="#00c896" opacity="0.7"><animate attributeName="opacity" values="0.7;0.2;0.7" dur="1.5s" repeatCount="indefinite"/></circle>
+              <circle cx="63" cy="108" r="1.5" fill="#00c896" opacity="0.5"><animate attributeName="opacity" values="0.5;0.9;0.5" dur="1.8s" repeatCount="indefinite"/></circle>
+              <rect x="130" y="102" width="18" height="12" rx="3" fill="none" stroke="#0aff9d" stroke-width="0.7" opacity="0.4"/>
+              <path d="M80 42 L80 52 L70 52 L70 60" stroke="#00c896" stroke-width="0.8" fill="none" opacity="0.5"/>
+              <path d="M120 42 L120 52 L130 52 L130 60" stroke="#00c896" stroke-width="0.8" fill="none" opacity="0.5"/>
+              <circle cx="70" cy="60" r="2" fill="#00c896" opacity="0.6"/>
+              <circle cx="130" cy="60" r="2" fill="#00c896" opacity="0.6"/>
+              <line x1="90" y1="155" x2="88" y2="175" stroke="#00c896" stroke-width="0.6" opacity="0.4"/>
+              <line x1="100" y1="155" x2="100" y2="175" stroke="#0aff9d" stroke-width="0.6" opacity="0.3"/>
+              <line x1="110" y1="155" x2="112" y2="175" stroke="#00c896" stroke-width="0.6" opacity="0.4"/>
+              <rect x="44" y="27" width="112" height="2" rx="1" fill="#00c896" opacity="0.35">
+                <animateTransform attributeName="transform" type="translate" values="0,0;0,136;0,0" dur="4s" repeatCount="indefinite"/>
+                <animate attributeName="opacity" values="0.35;0.1;0.35" dur="4s" repeatCount="indefinite"/>
+              </rect>
+            </svg>
+          </div>
+          <div class="dc dc1"><div class="dv">LIVE</div><div class="dl">Session Mode</div></div>
+          <div class="dc dc2"><div class="dv" style="color:var(--adk)">IDOR → P2</div><div class="dl">Bug Found</div></div>
+          <div class="dc dc3"><div class="dv">₹9,999</div><div class="dl">Advanced Track</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TRUST BAR -->
+<div class="tb">
+  <div class="tbi">
+    <div class="ti"><div class="td2"></div>100% Live Sessions</div>
+    <div class="ti"><div class="td2"></div>No Pre-recorded Content</div>
+    <div class="ti"><div class="td2"></div>Real Recon Workflows</div>
+    <div class="ti"><div class="td2"></div>Professional Reports</div>
+    <div class="ti"><div class="td2"></div>Responsible Disclosure</div>
+  </div>
+</div>
+
+<!-- PROGRAMS -->
+<section class="section" id="programs">
+  <div class="container">
+    <div class="shf" style="margin-bottom:48px">
+      <div>
+        <div class="badge">Training Tracks</div>
+        <h2 class="stitle">Choose Your Track</h2>
+        <p class="ssub">Both tracks run live. Aditya teaches in real-time — no scripted demos, no sandboxed labs.</p>
+      </div>
+    </div>
+    <div class="pgrid">
+      <div class="pc bg reveal">
+        <div class="pcn">01</div>
+        <div class="plv lb2">Beginner</div>
+        <h3 class="pt">Beginner Bug Bounty Training</h3>
+        <p class="pd3">Built for anyone starting from scratch — developers, IT professionals, curious minds. We cover the fundamentals live, walking through real concepts in real time.</p>
+        <div class="ptl">
+          <span class="ptag">Recon Basics</span><span class="ptag">Burp Suite</span><span class="ptag">OWASP Top 10</span>
+          <span class="ptag">Report Writing</span><span class="ptag">Bug Mindset</span><span class="ptag">Disclosure Ethics</span>
+        </div>
+        <div class="pm">
+          <div class="pmi">🎙️ Live Q&A sessions</div>
+          <div class="pmi">🚫 No demos or labs</div>
+        </div>
+        <div class="pf">
+          <div><div class="livb">● LIVE</div><div style="font-size:13px;color:var(--ink4);margin-top:6px">Contact for pricing</div></div>
+          <button class="btn btn-o" onclick="openM('beginner')">Get Started →</button>
+        </div>
+      </div>
+      <div class="pc ag reveal rd2" style="border-color:rgba(15,14,12,.14)">
+        <div style="position:absolute;top:22px;right:22px;background:var(--ink);color:#fff;font-family:'DM Mono',monospace;font-size:9.5px;font-weight:600;padding:4px 10px;border-radius:20px;letter-spacing:.07em">POPULAR</div>
+        <div class="pcn">02</div>
+        <div class="plv la">Advanced</div>
+        <h3 class="pt">Advanced Bug Bounty Training</h3>
+        <p class="pd3">For researchers ready to hunt seriously. Live weekend sessions covering advanced recon, JavaScript analysis, automation, and high-impact vulnerability strategy.</p>
+        <div class="ptl">
+          <span class="ptag">Advanced Recon</span><span class="ptag">JS Analysis</span><span class="ptag">Automation</span>
+          <span class="ptag">Bug Chaining</span><span class="ptag">High Impact Vulns</span><span class="ptag">Pro Reports</span>
+        </div>
+        <div class="pm">
+          <div class="pmi">📅 Weekend live sessions</div>
+          <div class="pmi">⏱ 1 month</div>
+          <div class="pmi">🚫 No demos</div>
+        </div>
+        <div class="pf">
+          <div><div class="pp">₹9,999 <sub>/ batch</sub></div><div style="font-size:12px;color:var(--ink4);margin-top:2px">Installment option available</div></div>
+          <button class="btn btn-p" onclick="openM('advanced')">Enroll Now →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="div2"></div>
+
+<!-- CURRICULUM -->
+<section class="section" id="curriculum">
+  <div class="container">
+    <div class="badge">What You'll Learn</div>
+    <h2 class="stitle">Full Curriculum</h2>
+    <p class="ssub" style="margin-bottom:0">Every topic taught live. Click to explore each module.</p>
+    <div class="cgrid" id="cgrid"></div>
+  </div>
+</section>
+
+<!-- COMPARISON -->
+<section class="section" id="comparison" style="padding-top:0">
+  <div class="container">
+    <div class="badge">Compare</div>
+    <h2 class="stitle">Side by Side</h2>
+    <div class="ctw reveal">
+      <table class="ctb">
+        <thead>
+          <tr>
+            <th style="color:var(--ink4);font-weight:500;font-size:13px"></th>
+            <th>Beginner Track</th>
+            <th>Advanced Track</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Difficulty</td><td>Entry level</td><td>Intermediate–Advanced</td></tr>
+          <tr><td>Prerequisites</td><td>None</td><td>Basic web knowledge</td></tr>
+          <tr><td>Format</td><td><span class="ck">● 100% Live</span></td><td><span class="ck">● 100% Live</span></td></tr>
+          <tr><td>Duration</td><td>Contact us</td><td>1 month</td></tr>
+          <tr><td>Session Type</td><td>Live Q&A</td><td>Weekend live sessions</td></tr>
+          <tr><td>Pre-recorded Content</td><td><span class="cx">None</span></td><td><span class="cx">None</span></td></tr>
+          <tr><td>Sandbox / Labs</td><td><span class="cx">None</span></td><td><span class="cx">None</span></td></tr>
+          <tr><td>Report Writing</td><td>Fundamentals</td><td>Professional-grade</td></tr>
+          <tr><td>Price</td><td>Contact us</td><td><strong>₹9,999</strong></td></tr>
+          <tr>
+            <td></td>
+            <td><button class="btn btn-o" onclick="openM('beginner')" style="font-size:13px;padding:9px 18px">Get Started</button></td>
+            <td><button class="btn btn-p" onclick="openM('advanced')" style="font-size:13px;padding:9px 18px">Enroll Now →</button></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<div class="div2"></div>
+
+<!-- FOUNDER -->
+<section class="section" id="founder">
+  <div class="container">
+    <div class="badge">The Instructor</div>
+    <div class="fw reveal">
+      <div class="fv">
+        <div class="fa">
+          <div class="fi">AS</div>
+          <div class="fao"></div>
+        </div>
+        <div class="fbw">
+          <div class="fbd"></div>
+          <div><div class="fbn">Aditya Shende</div><div class="fbs">Currently teaching live</div></div>
+        </div>
+      </div>
+      <div>
+        <h3 class="fnm">Aditya Shende</h3>
+        <div class="ftl">// Founder & Lead Instructor, Kongsec</div>
+        <p class="fb2">Aditya Shende is a bug bounty educator and hands-on security researcher who built Kongsec to close the gap between theory and real-world vulnerability hunting. Every session he teaches is live — no scripted walkthroughs, no sandboxed environments.</p>
+        <p class="fb2" style="margin-top:-8px">His methodology is built on real recon workflows, actual JavaScript analysis techniques, and the mindset shifts that turn average researchers into consistent bug hunters.</p>
+        <div class="ftgs">
+          <span class="ftag">Bug Bounty Researcher</span>
+          <span class="ftag">Live Instructor</span>
+          <span class="ftag">Recon Specialist</span>
+          <span class="ftag">JS Analysis</span>
+          <span class="ftag">Kongsec.io</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="section" id="testimonials" style="padding-top:0">
+  <div class="container">
+    <div class="badge">Student Results</div>
+    <h2 class="stitle">What Students Say</h2>
+    <div class="tgrd" id="tgrd"></div>
+  </div>
+</section>
+
+<div class="div2"></div>
+
+<!-- RESOURCES -->
+<section class="section" id="resources">
+  <div class="container">
+    <div class="shf" style="margin-bottom:48px">
+      <div><div class="badge">Learning Hub</div><h2 class="stitle">Latest Insights</h2></div>
+      <a href="https://medium.com/@kongsec" target="_blank" class="btn btn-o">All Articles →</a>
+    </div>
+    <div class="bgrd" id="bgrd"></div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section class="section" id="contact">
+  <div class="container">
+    <div class="badge">Get in Touch</div>
+    <h2 class="stitle">Contact Kongsec</h2>
+    <div class="cg">
+      <div>
+        <p class="cis">Questions about training, batch schedules, or enrollment? Reach out — we reply fast.</p>
+        <a href="mailto:admin@kongsec.io" class="cl"><em>✉</em><div><div>admin@kongsec.io</div><span class="cls">Primary inquiry channel</span></div></a>
+        <div style="margin-top:24px;display:flex;flex-direction:column;gap:10px">
+          <div style="padding:14px 16px;background:var(--w);border:1px solid var(--b);border-radius:10px">
+            <div style="font-size:13.5px;font-weight:700;color:var(--ink);margin-bottom:5px">Are sessions recorded?</div>
+            <div style="font-size:13px;color:var(--ink3);line-height:1.6">Yes. Live sessions are recorded and shared with enrolled students for review.</div>
+          </div>
+          <div style="padding:14px 16px;background:var(--w);border:1px solid var(--b);border-radius:10px">
+            <div style="font-size:13.5px;font-weight:700;color:var(--ink);margin-bottom:5px">No labs — so what do we use?</div>
+            <div style="font-size:13px;color:var(--ink3);line-height:1.6">Aditya teaches on real platforms live. You follow along with your own setup in real-time.</div>
+          </div>
+        </div>
+      </div>
+      <div class="cfb">
+        <div class="cfbt">Send a Message</div>
+        <div class="fr">
+          <div class="fg"><label class="fl">Name</label><input class="fi2" type="text" placeholder="Your name"></div>
+          <div class="fg"><label class="fl">Email</label><input class="fi2" type="email" placeholder="you@email.com"></div>
+        </div>
+        <div class="fg">
+          <label class="fl">Topic</label>
+          <select class="fi2">
+            <option value="">Select topic</option>
+            <option>Enrollment inquiry</option>
+            <option>Batch schedule</option>
+            <option>Payment question</option>
+            <option>General question</option>
+          </select>
+        </div>
+        <div class="fg"><label class="fl">Message</label><textarea class="fi2" rows="5" placeholder="What would you like to know?" style="resize:vertical"></textarea></div>
+        <button class="btn btn-p" style="width:100%;justify-content:center" onclick="showToast('Message sent! We\'ll reply within 24 hours.')">Send Message →</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="section" id="faq" style="padding-top:0;padding-bottom:80px">
+  <div class="container">
+    <div class="badge">FAQ</div>
+    <h2 class="stitle">Frequently Asked</h2>
+    <div class="fq" id="fqw"></div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="container">
+    <div class="fgrd">
+      <div>
+        <a href="#" class="flo"><div class="flm">K</div>Kongsec</a>
+        <p class="fd">Live bug bounty training by Aditya Shende. Real sessions, real methodology, real results.</p>
+      </div>
+      <div>
+        <div class="fch">Courses</div>
+        <ul class="fls">
+          <li><a href="#programs">Beginner Track</a></li>
+          <li><a href="#programs">Advanced Track</a></li>
+          <li><a href="#curriculum">Curriculum</a></li>
+          <li><a href="#comparison">Compare</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="fch">Company</div>
+        <ul class="fls">
+          <li><a href="#founder">About Aditya</a></li>
+          <li><a href="#testimonials">Student Results</a></li>
+          <li><a href="#resources">Blog</a></li>
+          <li><a href="#contact">Contact</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="fch">Connect</div>
+        <ul class="fls">
+          <li><a href="mailto:admin@kongsec.io">admin@kongsec.io</a></li>
+          <li><a href="https://medium.com/@kongsec" target="_blank">Medium</a></li>
+          <li><a href="#" onclick="openM()">Enroll Now</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="fb3">
+      <div>© 2025 Kongsec. All rights reserved.</div>
+      <div style="display:flex;gap:20px"><a href="#">Privacy</a><a href="#">Terms</a><a href="#">Refund Policy</a></div>
+    </div>
+  </div>
+</footer>
+
+<div class="scta" id="scta">
+  <button class="btn btn-p" onclick="openM()" style="box-shadow:0 8px 32px rgba(15,14,12,.25)">Enroll Now →</button>
+</div>
+
+<!-- MODAL -->
+<div class="mo" id="modal" onclick="ocl(event)">
+  <div class="md">
+    <div class="mh"><div class="mtt" id="mtitle">Enroll in Kongsec</div><button class="mx2" onclick="closeM()">✕</button></div>
+    <div class="mb2" id="mbody"></div>
+    <div class="mf" id="mfooter"></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================
+   CURSOR + GLITTER
+   ================ */
+const dot = document.getElementById('cur-dot');
+const ring = document.getElementById('cur-ring');
+const canvas = document.getElementById('gc');
+const ctx = canvas.getContext('2d');
+let mx=0,my=0,rx=0,ry=0,gs=[];
+
+function rsz(){ canvas.width=window.innerWidth; canvas.height=window.innerHeight; }
+rsz(); window.addEventListener('resize',rsz);
+
+document.addEventListener('mousemove',e=>{
+  mx=e.clientX; my=e.clientY;
+  dot.style.left=mx+'px'; dot.style.top=my+'px';
+  if(Math.random()>.5) sg(mx+(Math.random()-.5)*10, my+(Math.random()-.5)*10);
+});
+document.addEventListener('mousedown',()=>document.body.classList.add('cc'));
+document.addEventListener('mouseup',()=>document.body.classList.remove('cc'));
+document.addEventListener('click',e=>{ for(let i=0;i<28;i++) sg(e.clientX,e.clientY,true); });
+
+function anim(){ rx+=(mx-rx)*.11; ry+=(my-ry)*.11; ring.style.left=rx+'px'; ring.style.top=ry+'px'; requestAnimationFrame(anim); }
+anim();
+
+function rfh(){
+  document.querySelectorAll('a,button,[onclick],input,select,textarea,label,.co,.po,.ir,.ch2,.fqq,.pc,.card,.bc2').forEach(el=>{
+    el.addEventListener('mouseenter',()=>document.body.classList.add('ch'));
+    el.addEventListener('mouseleave',()=>document.body.classList.remove('ch'));
+  });
+}
+
+const GC=['#00c896','#0aff9d','#00d4ff','#f5a623','#ff9cf0','#a78bfa','#fbbf24','#34d399','#60a5fa','#f472b6','#fff','#e2e8f0','#fb923c','#c084fc'];
+const SH=['circle','diamond','star','square','tri'];
+
+function sg(x,y,burst=false){
+  const size = burst ? 4+Math.random()*8 : 2+Math.random()*5;
+  gs.push({
+    x,y,
+    vx:(Math.random()-.5)*(burst?3.5:2),
+    vy:(burst?-3:-1.5)-Math.random()*(burst?3:2),
+    a:1, size,
+    dec:burst?.014+Math.random()*.02:.02+Math.random()*.025,
+    col:GC[Math.floor(Math.random()*GC.length)],
+    sh:SH[Math.floor(Math.random()*SH.length)],
+    rot:Math.random()*Math.PI*2,
+    spin:(Math.random()-.5)*.2,
+    grav:.05+Math.random()*.07
+  });
+}
+
+function dstar(c,cx,cy,r,col){
+  c.save(); c.fillStyle=col; c.beginPath();
+  for(let i=0;i<5;i++){
+    const a=(i*4*Math.PI/5)-Math.PI/2, b=a+(Math.PI/5);
+    i===0?c.moveTo(cx+r*Math.cos(a),cy+r*Math.sin(a)):c.lineTo(cx+r*Math.cos(a),cy+r*Math.sin(a));
+    c.lineTo(cx+r*.4*Math.cos(b),cy+r*.4*Math.sin(b));
+  }
+  c.closePath(); c.fill(); c.restore();
+}
+
+function rgl(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  gs=gs.filter(g=>g.a>0);
+  gs.forEach(g=>{
+    ctx.save(); ctx.globalAlpha=g.a; ctx.shadowColor=g.col; ctx.shadowBlur=8;
+    ctx.fillStyle=g.col; ctx.translate(g.x,g.y); ctx.rotate(g.rot);
+    if(g.sh==='circle'){ ctx.beginPath();ctx.arc(0,0,g.size/2,0,Math.PI*2);ctx.fill(); }
+    else if(g.sh==='diamond'){ ctx.beginPath();ctx.moveTo(0,-g.size/2);ctx.lineTo(g.size/2,0);ctx.lineTo(0,g.size/2);ctx.lineTo(-g.size/2,0);ctx.closePath();ctx.fill(); }
+    else if(g.sh==='square'){ ctx.fillRect(-g.size/2,-g.size/2,g.size,g.size); }
+    else if(g.sh==='tri'){ ctx.beginPath();ctx.moveTo(0,-g.size/2);ctx.lineTo(g.size/2,g.size/2);ctx.lineTo(-g.size/2,g.size/2);ctx.closePath();ctx.fill(); }
+    else if(g.sh==='star'){ ctx.restore(); ctx.save(); ctx.globalAlpha=g.a; ctx.shadowColor=g.col; ctx.shadowBlur=8; dstar(ctx,g.x,g.y,g.size/2,g.col); }
+    ctx.restore();
+    g.x+=g.vx; g.vy+=g.grav; g.y+=g.vy; g.a-=g.dec; g.rot+=g.spin;
+  });
+  requestAnimationFrame(rgl);
+}
+rgl();
+
+/* ================
+   DATA
+   ================ */
+const curr=[
+  {n:'01',name:'Recon Fundamentals',topics:['Subdomain enumeration workflow','Asset discovery & fingerprinting','OSINT for bug hunters','Passive vs active recon','Tools: Amass, subfinder, httpx']},
+  {n:'02',name:'Burp Suite Mastery',topics:['Proxy setup & interception','Repeater & Intruder usage','Extensions for bug bounty','Request manipulation techniques','Custom scan profiles']},
+  {n:'03',name:'Vulnerability Classes',topics:['IDOR & access control flaws','XSS: reflected, stored, DOM','SQLi fundamentals','SSRF & CSRF attacks','Authentication bypass']},
+  {n:'04',name:'Bug Bounty Methodology',topics:['Target selection strategy','Scope analysis','Low-hanging fruit approach','Vulnerability chaining','Program navigation']},
+  {n:'05',name:'JavaScript Analysis',topics:['Reading minified JS','Exposed endpoints discovery','API key extraction','Source map analysis','SPA testing patterns']},
+  {n:'06',name:'Automation Workflows',topics:['Bash scripting for hunters','Custom recon pipelines','Nuclei template usage','Alert & notification setup','Workflow orchestration']},
+  {n:'07',name:'Report Writing Mastery',topics:['CVSS scoring basics','Writing clear impact statements','PoC documentation','Professional structure','Triage communication']},
+  {n:'08',name:'Advanced Strategy',topics:['High-impact bug identification','Business logic flaws','Rate limiting bypasses','Privilege escalation chains','Long-term hunting approach']},
+];
+const tdata=[
+  {t:'Submitted my first valid bug bounty report after Kongsec training. Aditya teaches live — you see him hunt in real time. That makes all the difference.',name:'Priya M.',role:'Security Researcher',init:'PM',g:true},
+  {t:'Finally understood what real recon looks like. Watching it live on an actual target, not a fake lab, completely changed how I think about hacking.',name:'Rohan K.',role:'Developer → Bug Hunter',init:'RK',g:false},
+  {t:'My report quality improved massively. Aditya shows you how to write reports that get accepted, not ignored. Worth every rupee.',name:'Sahil T.',role:'CS Graduate',init:'ST',g:true},
+  {t:'The JS analysis sessions were eye-opening. Found my first API key exposure the week after. 100% live — that accountability keeps you sharp.',name:'Divya R.',role:'IT Professional',init:'DR',g:false},
+  {t:'Went from zero security knowledge to submitting bugs in 30 days. The beginner track is genuinely beginner-friendly — but with serious depth.',name:'Aman V.',role:'CS Graduate',init:'AV',g:true},
+  {t:'Aditya explains the bug hunter mindset in a way that actually sticks. The live format means no fluff — just the real workflow every session.',name:'Neha S.',role:'Penetration Tester',init:'NS',g:false},
+];
+const bdata=[
+  {tag:'Recon',title:'Advanced Subdomain Enumeration Techniques for Bug Hunters',exc:'A practical look at chaining subdomain discovery tools to maximize asset coverage on large targets without burning through rate limits.',date:'Dec 2024'},
+  {tag:'JS Analysis',title:"Finding Exposed API Keys in JavaScript — A Hunter's Workflow",exc:'Modern SPAs are goldmines for sensitive endpoints. The exact live workflow for extracting high-value secrets from client-side code.',date:'Nov 2024'},
+  {tag:'Reports',title:'Writing a Bug Report That Triage Teams Actually Read',exc:'Most bugs get rejected due to poor communication. Learn the professional report structure that gets fast responses and accepted bounties.',date:'Oct 2024'},
+];
+const fdata=[
+  {q:'How are the sessions structured?',a:'All sessions are 100% live. Aditya teaches in real time — you follow along using your own setup. Sessions are also recorded for enrolled students to review later.'},
+  {q:'Do I need prior hacking experience for the beginner track?',a:'No. The Beginner Bug Bounty Training is designed for people starting from zero. If you understand what a website is, you have enough to get started.'},
+  {q:'Is there any pre-recorded content?',a:'None. Kongsec is entirely live training. Every session is conducted in real time by Aditya Shende.'},
+  {q:'Are there labs or sandboxed environments?',a:'No sandbox labs are used. Aditya demonstrates real techniques and workflows live. This teaches you how actual bug hunting works, not how scripted demos work.'},
+  {q:'What payment options are available?',a:'UPI, credit/debit cards, and net banking via Razorpay. An installment option (2 parts) is available for the Advanced track.'},
+  {q:'How do I enroll?',a:"Click Enroll Now, complete the form, choose your batch. We'll confirm via email and WhatsApp within 24 hours."},
+];
+
+/* RENDER */
+const cg2=document.getElementById('cgrid');
+curr.forEach((item,i)=>{
+  const el=document.createElement('div');
+  el.className='ci reveal'+(i%2===1?' rd2':'');
+  el.innerHTML=`<div class="ch2" onclick="tgC(this.parentElement)"><span class="cn">${item.n}</span><span class="cnm">${item.name}</span><span class="cc2">⌄</span></div><div class="cb"><ul class="ct">${item.topics.map(t=>`<li>${t}</li>`).join('')}</ul></div>`;
+  cg2.appendChild(el);
+});
+function tgC(el){ el.classList.toggle('open'); }
+
+const tg2=document.getElementById('tgrd');
+tdata.forEach((t,i)=>{
+  const el=document.createElement('div');
+  el.className='card tc reveal rd'+(i%3+1);
+  el.innerHTML=`<div class="ts">${'<span>★</span>'.repeat(5)}</div><p class="tt">"${t.t}"</p><div class="tau"><div class="tav${t.g?' g':''}">${t.init}</div><div><div class="tn">${t.name}</div><div class="tr">${t.role}</div></div></div>`;
+  tg2.appendChild(el);
+});
+
+const bg2=document.getElementById('bgrd');
+bdata.forEach((b,i)=>{
+  const el=document.createElement('a');
+  el.className='card bc2 reveal rd'+(i+1);
+  el.href='https://medium.com/@kongsec'; el.target='_blank';
+  el.innerHTML=`<div class="btag">${b.tag}</div><div class="bh">${b.title}</div><p class="bx">${b.exc}</p><div class="bf"><span>${b.date}</span><span class="ba">→</span></div>`;
+  bg2.appendChild(el);
+});
+
+const fw2=document.getElementById('fqw');
+fdata.forEach(f=>{
+  const el=document.createElement('div');
+  el.className='fi3';
+  el.innerHTML=`<div class="fqq" onclick="this.parentElement.classList.toggle('open')">${f.q}<span class="fqi">+</span></div><div class="fqa">${f.a}</div>`;
+  fw2.appendChild(el);
+});
+
+/* SCROLL */
+const obs=new IntersectionObserver(en=>{ en.forEach(e=>{ if(e.isIntersecting) e.target.classList.add('up'); }); },{threshold:.1});
+document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
+window.addEventListener('scroll',()=>{
+  document.getElementById('nav').classList.toggle('sc',window.scrollY>20);
+  document.getElementById('scta').classList.toggle('show',window.scrollY>700);
+});
+
+function toggleMM(){ document.getElementById('mmenu').classList.toggle('open'); }
+
+/* MODAL */
+let step=1,selC='advanced',inst=false,selP='razorpay';
+function openM(c){ if(c) selC=c; step=1; inst=false; rM(); document.getElementById('modal').classList.add('open'); document.body.style.overflow='hidden'; setTimeout(rfh,80); }
+function closeM(){ document.getElementById('modal').classList.remove('open'); document.body.style.overflow=''; }
+function ocl(e){ if(e.target===document.getElementById('modal')) closeM(); }
+
+function rM(){ rSB(); rSC(); rFt(); }
+
+function rSB(){
+  const el=document.querySelector('.sb');
+  if(!el) return;
+  const ls=['Course','Details','Review','Payment','Done'];
+  el.innerHTML=ls.map((l,i)=>{
+    const n=i+1,cls=n<step?'dn':n===step?'ac':'';
+    return `<div class="sn ${cls}">${n<step?'✓':n}</div>${i<ls.length-1?`<div class="sl ${n<step?'dn':''}"></div>`:''}`;
+  }).join('');
+}
+
+function rSC(){
+  const titles=['Choose Your Course','Your Details','Review Plan','Payment','You\'re In!'];
+  document.getElementById('mtitle').textContent=titles[step-1];
+  const el=document.getElementById('mbody');
+  if(step===1){
+    el.innerHTML=`<div class="sb"></div><p style="font-size:14px;color:var(--ink3);margin-bottom:18px">Select the training track you'd like to join.</p><div class="csel"><div class="co ${selC==='beginner'?'sb2':''}" onclick="sc2('beginner',this)"><div class="col" style="color:var(--adk)">Beginner</div><div class="con">Bug Bounty Basics</div><div class="cop">Contact for pricing</div></div><div class="co ${selC==='advanced'?'sa':''}" onclick="sc2('advanced',this)"><div class="col" style="color:var(--ink)">Advanced</div><div class="con">Advanced Bug Bounty</div><div class="cop">₹9,999 · 1 month</div></div></div><div style="margin-top:14px;font-family:'DM Mono',monospace;font-size:11px;color:var(--ink4);text-transform:uppercase;letter-spacing:.08em">● 100% Live · No demos · No labs</div>`;
+  } else if(step===2){
+    el.innerHTML=`<div class="sb"></div><div class="fg"><label class="fl">Full Name</label><input class="fi2" type="text" placeholder="Your full name"></div><div class="fg"><label class="fl">Email</label><input class="fi2" type="email" placeholder="you@example.com"></div><div class="fg"><label class="fl">WhatsApp / Phone</label><input class="fi2" type="tel" placeholder="+91 98765 43210"></div><div class="fg"><label class="fl">Experience Level</label><select class="fi2"><option value="">Select level</option><option>Complete beginner</option><option>Some web knowledge</option><option>Done some CTFs</option><option>Working in IT or dev</option><option>Already doing bug bounty</option></select></div>`;
+  } else if(step===3){
+    const isA=selC==='advanced';
+    el.innerHTML=`<div class="sb"></div><div class="ob"><div class="or"><span>Course</span><span>${isA?'Advanced Bug Bounty Training':'Beginner Bug Bounty Training'}</span></div><div class="or"><span>Duration</span><span>${isA?'1 month':'Contact us'}</span></div><div class="or"><span>Format</span><span>100% Live sessions</span></div>${isA?'<div class="or tot"><span>Total</span><span>₹9,999</span></div>':'<div class="or tot"><span>Price</span><span>Contact us</span></div>'}</div>${isA?`<div class="fg" style="margin-bottom:16px"><label class="fl">Coupon Code</label><div class="cr"><input class="fi2" id="cup" placeholder="Enter code"><button class="btn btn-o" style="font-size:13px;padding:10px 16px" onclick="showToast('KONGSEC10 applied — ₹1,000 off!')">Apply</button></div></div><div class="ir" onclick="tgi()"><div><div class="il">Pay in 2 installments</div><div class="is">₹5,000 now + ₹4,999 in 15 days</div></div><label class="tsw"><input type="checkbox" id="itg" ${inst?'checked':''}><div class="tsl"></div></label></div>`:''}`;
+  } else if(step===4){
+    el.innerHTML=`<div class="sb"></div><div class="ob" style="margin-bottom:18px"><div class="or tot"><span>Amount Due</span><span>${inst?'₹5,000 (1st instalment)':'₹9,999'}</span></div></div><label class="fl" style="margin-bottom:12px">Payment Method</label><div class="pm"><div class="po ${selP==='razorpay'?'sel':''}" onclick="sp2('razorpay',this)"><div class="pi">💳</div>Razorpay</div><div class="po ${selP==='upi'?'sel':''}" onclick="sp2('upi',this)"><div class="pi">📱</div>UPI / QR</div></div><div class="sn2">🔒 Payments processed securely. Card details never stored on our servers.</div>`;
+  } else {
+    el.innerHTML=`<div class="sw"><div class="se">🎉</div><div class="sh">You're Enrolled!</div><p class="sp">Welcome to Kongsec. Check your email for onboarding details and your WhatsApp group invite. See you in the next live session.</p><button class="btn btn-p" onclick="closeM()" style="justify-content:center">Back to Home</button></div>`;
+    document.getElementById('mfooter').innerHTML='';
+    return;
+  }
+  rSB(); setTimeout(rfh,60);
+}
+function rFt(){
+  const el=document.getElementById('mfooter');
+  if(step===5){el.innerHTML='';return;}
+  const isL=step===4;
+  el.innerHTML=`${step>1?'<button class="btn btn-o" style="padding:11px 20px;font-size:14px" onclick="ps()">← Back</button>':''}<div style="flex:1"></div><button class="btn btn-${isL?'a':'p'}" onclick="${isL?'dp()':'ns()'}>${isL?'🔒 Complete Payment':'Continue →'}</button>`;
+}
+function sc2(c,el){ selC=c; document.querySelectorAll('.co').forEach(x=>x.classList.remove('sb2','sa')); el.classList.add(c==='beginner'?'sb2':'sa'); }
+function sp2(m,el){ selP=m; document.querySelectorAll('.po').forEach(x=>x.classList.remove('sel')); el.classList.add('sel'); }
+function tgi(){ inst=!inst; const t=document.getElementById('itg'); if(t) t.checked=inst; }
+function ns(){ if(step<5){step++;rM();document.querySelector('.md').scrollTop=0;} }
+function ps(){ if(step>1){step--;rM();document.querySelector('.md').scrollTop=0;} }
+function dp(){ showToast('Processing...'); setTimeout(()=>{step=5;rM();},1800); }
+function showToast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),3000); }
+
+document.querySelectorAll('.reveal').forEach(el=>{ if(el.getBoundingClientRect().top<window.innerHeight) el.classList.add('up'); });
+rfh();
+</script>
+</body>
+</html>
